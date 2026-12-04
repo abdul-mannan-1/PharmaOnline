@@ -6,66 +6,180 @@
 @section Styles {
     <style>
         body {
-            background-color: #f8f9fa;
+            background-color: #f4f7fb;
             font-family: 'Segoe UI', sans-serif;
         }
 
-        .medicine-card {
-            transition: transform 0.2s ease;
-            cursor: pointer;
-            border: 1px solid #edf2f7;
-            border-radius: 8px;
+        .hero-search {
+            background: linear-gradient(135deg, #0b5ed7 0%, #0ea5e9 100%);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            color: #ffffff;
+            box-shadow: 0 12px 30px rgba(13, 110, 253, 0.18);
         }
 
-            .medicine-card:hover {
-                transform: translateY(-3px);
-                box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-            }
+        .search-bar-box {
+            background: #ffffff;
+            border-radius: 50px;
+            padding: 6px 8px 6px 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            display: flex;
+            align-items: center;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .search-bar-box input {
+            border: none;
+            outline: none;
+            box-shadow: none;
+            font-size: 1.05rem;
+            background: transparent;
+        }
+
+        .search-bar-box input:focus {
+            box-shadow: none;
+        }
+
+        .search-btn {
+            border-radius: 50px;
+            padding: 10px 26px;
+            font-weight: 600;
+        }
+
+        .category-pill {
+            border-radius: 50px;
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .category-pill:hover,
+        .category-pill.active {
+            background: #ffffff;
+            color: #0b5ed7;
+            border-color: #ffffff;
+        }
+
+        .medicine-card {
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            cursor: pointer;
+            border: 1px solid #e6edf5;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .medicine-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
+        }
+
+        .med-img-wrap {
+            position: relative;
+            background: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 14px;
+            text-align: center;
+        }
 
         .med-img {
-            height: 160px;
+            height: 175px;
+            width: 100%;
             object-fit: contain;
-            background: #f8fafc;
-            padding: 15px;
+        }
+
+        .cat-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: #e7f1ff;
+            color: #0b5ed7;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 50px;
+        }
+
+        .stock-badge {
+            background: #e8f8f0;
+            color: #15803d;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 50px;
         }
     </style>
 }
 
 <div class="container py-4">
-    <div class="card p-4 bg-white border-0 shadow-sm mb-4">
-        <h4 class="fw-bold mb-2">Search Medicines</h4>
-        <input type="text" id="searchInput" class="form-control form-control-lg"
-               placeholder="Search by name or generic..." />
+    <div class="hero-search text-center mb-5">
+        <h2 class="fw-bold mb-2">Find Your Medicines Quickly</h2>
+        <p class="mb-4 opacity-75">Search genuine medicines by brand name, generic formula, or category</p>
+
+        <div class="search-bar-box mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#64748b" class="me-2 flex-shrink-0" viewBox="0 0 16 16">
+                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+            </svg>
+            <input type="text" id="searchInput" class="form-control"
+                   placeholder="Search Panadol, Augmentin, Ibuprofen..." value="@ViewBag.LastSearch" />
+            <button type="button" id="searchBtn" class="btn btn-primary search-btn">Search</button>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+            <button type="button" class="category-pill active" data-query="">All</button>
+            <button type="button" class="category-pill" data-query="Analgesic">Analgesic</button>
+            <button type="button" class="category-pill" data-query="Antibiotic">Antibiotic</button>
+            <button type="button" class="category-pill" data-query="Decongestant">Decongestant</button>
+            <button type="button" class="category-pill" data-query="Antihistamine">Antihistamine</button>
+            <button type="button" class="category-pill" data-query="Rehydration">Rehydration</button>
+            <button type="button" class="category-pill" data-query="Antidiabetic">Antidiabetic</button>
+        </div>
     </div>
 
-    <h5 class="fw-bold mb-3 text-secondary">Available Products</h5>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0 text-dark">Available Medicines</h5>
+        <span class="text-muted small" id="resultCount"></span>
+    </div>
+
     <div class="row g-4" id="medicineGrid"></div>
 </div>
 
 @section Scripts {
     <script>
+        var fallbackImg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'><rect width='300' height='200' fill='%23f8fafc'/><text x='150' y='105' text-anchor='middle' fill='%2394a3b8' font-family='Segoe UI' font-size='16'>Medicine</text></svg>";
+
         function loadMedicines(query) {
             $.get('/Home/GetMedicines', { q: query }, function (data) {
                 var grid = $('#medicineGrid');
                 grid.empty();
+                $('#resultCount').text(data.length + ' products found');
 
                 if (data.length === 0) {
-                    grid.html('<p class="text-muted">No medicines found.</p>');
+                    grid.html('<div class="col-12 text-center py-5 text-muted"><h5>No medicines found</h5><p class="small">Try searching another medicine name or generic formula.</p></div>');
                     return;
                 }
 
                 $.each(data, function (i, item) {
-                    var imgSrc = item.imageUrl || 'https://via.placeholder.com/300x200?text=' + encodeURIComponent(item.name);
+                    var imgSrc = item.imageUrl || fallbackImg;
                     var card = `
-                        <div class="col-md-3">
+                        <div class="col-sm-6 col-md-4 col-lg-3">
                             <div class="card h-100 medicine-card" onclick="location.href='/Medicine/Details/${item.id}'">
-                                <img src="${imgSrc}" class="card-img-top med-img" onerror="this.src='https://via.placeholder.com/300x200?text=Medicine'">
+                                <div class="med-img-wrap">
+                                    <span class="cat-badge">${item.category || 'Medicine'}</span>
+                                    <img src="${imgSrc}" class="med-img" alt="${item.name}" onerror="this.src=fallbackImg">
+                                </div>
                                 <div class="card-body d-flex flex-column">
-                                    <h6 class="fw-bold mb-1">${item.name}</h6>
-                                    <p class="small text-muted mb-2">${item.genericName}</p>
+                                    <h6 class="fw-bold mb-1 text-dark">${item.name}</h6>
+                                    <p class="small text-muted mb-3">${item.genericName}</p>
                                     <div class="mt-auto d-flex justify-content-between align-items-center">
-                                        <span class="fw-bold text-primary">Rs. ${item.price}</span>
-                                        <small class="text-muted">Stock: ${item.stock}</small>
+                                        <span class="fw-bold text-primary fs-6">Rs. ${item.price}</span>
+                                        <span class="stock-badge">Stock: ${item.stock}</span>
                                     </div>
                                 </div>
                             </div>
@@ -76,11 +190,24 @@
         }
 
         $('#searchInput').on('keyup', function () {
+            $('.category-pill').removeClass('active');
             loadMedicines($(this).val());
         });
 
+        $('#searchBtn').on('click', function () {
+            loadMedicines($('#searchInput').val());
+        });
+
+        $('.category-pill').on('click', function () {
+            $('.category-pill').removeClass('active');
+            $(this).addClass('active');
+            var q = $(this).data('query');
+            $('#searchInput').val(q);
+            loadMedicines(q);
+        });
+
         $(document).ready(function () {
-            loadMedicines('');
+            loadMedicines($('#searchInput').val() || '');
         });
     </script>
 }
