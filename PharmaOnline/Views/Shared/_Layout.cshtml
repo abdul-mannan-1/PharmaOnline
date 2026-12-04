@@ -22,14 +22,7 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
-                        @if (User.Identity != null && User.Identity.IsAuthenticated)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Cart" asp-action="Index">
-                                    🛒 Cart <span class="badge bg-primary" id="cartBadge">0</span>
-                                </a>
-                            </li>
-                        }
+                        @await Component.InvokeAsync("CartSummary")
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
@@ -43,6 +36,15 @@
         </main>
     </div>
 
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="signalrToast" class="toast align-items-center text-bg-primary border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="signalrToastBody"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
     <footer class="border-top footer text-muted">
         <div class="container">
             &copy; 2026 - PharmaOnline - <a asp-controller="Home" asp-action="Privacy">Privacy</a>
@@ -52,15 +54,36 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+
+    <script>
+        if (typeof signalR !== 'undefined') {
+            var connection = new signalR.HubConnectionBuilder()
+                .withUrl("/notificationHub")
+                .build();
+
+            connection.on("ReceiveNotification", function (message) {
+                var toastEl = document.getElementById("signalrToast");
+                var toastBody = document.getElementById("signalrToastBody");
+                if (toastEl && toastBody) {
+                    toastBody.textContent = message;
+                    var toast = bootstrap.Toast.getOrCreateInstance(toastEl);
+                    toast.show();
+                }
+            });
+
+            connection.start().catch(function (err) {
+                console.error(err.toString());
+            });
+        }
+    </script>
 
     @if (User.Identity != null && User.Identity.IsAuthenticated)
     {
         <script>
             $(document).ready(function () {
                 $.get('/Cart/GetCount', function (data) {
-                    if (data.count > 0) {
-                        $('#cartBadge').text(data.count);
-                    }
+                    $('#cartBadge').text(data.count);
                 });
             });
         </script>

@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace PharmaOnline.Models;
 
 public class CartItem
@@ -8,8 +10,12 @@ public class CartItem
     public int Quantity { get; set; }
     public DateTime AddedAt { get; set; } = DateTime.UtcNow;
 
+    [NotMapped]
     public string? MedicineName { get; set; }
+    [NotMapped]
     public decimal? MedicinePrice { get; set; }
+    [NotMapped]
     public string? MedicineImageUrl { get; set; }
+    [NotMapped]
     public DateTime? MedicineExpiryDate { get; set; }
 }

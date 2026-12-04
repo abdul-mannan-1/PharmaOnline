@@ -87,13 +87,19 @@
         }
 
         function updateQty(id, qty) {
-            $.post('/Cart/UpdateQuantity', { id: id, quantity: qty }, function () {
+            $.post('/Cart/UpdateQuantity', { id: id, quantity: qty }, function (res) {
+                if (res && res.cartCount !== undefined) {
+                    $('#cartBadge').text(res.cartCount);
+                }
                 loadCart();
             });
         }
 
         function removeItem(id) {
-            $.post('/Cart/Remove', { id: id }, function () {
+            $.post('/Cart/Remove', { id: id }, function (res) {
+                if (res && res.cartCount !== undefined) {
+                    $('#cartBadge').text(res.cartCount);
+                }
                 loadCart();
             });
         }

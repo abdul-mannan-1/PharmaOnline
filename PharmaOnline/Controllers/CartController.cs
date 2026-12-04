@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using PharmaOnline.Hubs;
 using PharmaOnline.Models;
 using PharmaOnline.Repositories;
 using System.Security.Claims;
@@ -10,10 +12,12 @@ namespace PharmaOnline.Controllers
     public class CartController : Controller
     {
         private readonly ICartRepository _cart;
+        private readonly IHubContext<NotificationHub> _hubContext;
 
-        public CartController(ICartRepository cart)
+        public CartController(ICartRepository cart, IHubContext<NotificationHub> hubContext)
         {
             _cart = cart;
+            _hubContext = hubContext;
         }
 
         public IActionResult Index()
@@ -41,6 +45,10 @@ namespace PharmaOnline.Controllers
             };
             await _cart.AddToCartAsync(item);
             var count = await _cart.GetCartCountAsync(userId);
+            HttpContext.Session.SetInt32("CartCount", count);
+
+            await _hubContext.Clients.All.SendAsync("ReceiveNotification", $"Medicine added to cart! Total items: {count}");
+
             return Json(new { success = true, cartCount = count });
         }
 
@@ -55,20 +63,35 @@ namespace PharmaOnline.Controllers
             {
                 await _cart.UpdateQuantityAsync(id, quantity);
             }
-            return Json(new { success = true });
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            var count = await _cart.GetCartCountAsync(userId);
+            HttpContext.Session.SetInt32("CartCount", count);
+
+            await _hubContext.Clients.All.SendAsync("ReceiveNotification", $"Cart updated. Total items: {count}");
+
+            return Json(new { success = true, cartCount = count });
         }
 
         [HttpPost]
         public async Task<IActionResult> Remove(int id)
         {
             await _cart.RemoveFromCartAsync(id);
-            return Json(new { success = true });
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            var count = await _cart.GetCartCountAsync(userId);
+            HttpContext.Session.SetInt32("CartCount", count);
+
+            await _hubContext.Clients.All.SendAsync("ReceiveNotification", $"Item removed from cart. Total items: {count}");
+
+            return Json(new { success = true, cartCount = count });
         }
 
         public async Task<IActionResult> GetCount()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
             var count = await _cart.GetCartCountAsync(userId);
+            HttpContext.Session.SetInt32("CartCount", count);
             return Json(new { count });
         }
     }

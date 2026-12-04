@@ -7,12 +7,13 @@ public static class DatabaseInitializer
 {
     public static async Task InitializeAsync(string connectionString)
     {
-        var builder = new SqlConnectionStringBuilder(connectionString);
-        var targetDb = builder.InitialCatalog;
-        builder.InitialCatalog = "master";
-
-        using (var masterConn = new SqlConnection(builder.ConnectionString))
+        if (connectionString.Contains("localdb", StringComparison.OrdinalIgnoreCase))
         {
+            var builder = new SqlConnectionStringBuilder(connectionString);
+            var targetDb = builder.InitialCatalog;
+            builder.InitialCatalog = "master";
+
+            using var masterConn = new SqlConnection(builder.ConnectionString);
             await masterConn.OpenAsync();
             await masterConn.ExecuteAsync($@"
                 IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = '{targetDb}')
@@ -80,16 +81,6 @@ public static class DatabaseInitializer
                     UserId NVARCHAR(450) NOT NULL REFERENCES AspNetUsers(Id) ON DELETE CASCADE,
                     RoleId NVARCHAR(450) NOT NULL REFERENCES AspNetRoles(Id) ON DELETE CASCADE,
                     PRIMARY KEY (UserId, RoleId)
-                );
-            END
-
-            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'AspNetUserClaims')
-            BEGIN
-                CREATE TABLE AspUserClaims (
-                    Id         INT IDENTITY(1,1) PRIMARY KEY,
-                    UserId     NVARCHAR(450) NOT NULL REFERENCES AspNetUsers(Id) ON DELETE CASCADE,
-                    ClaimType  NVARCHAR(MAX) NULL,
-                    ClaimValue NVARCHAR(MAX) NULL
                 );
             END
 

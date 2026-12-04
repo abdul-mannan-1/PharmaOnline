@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PharmaOnline.Models;
 
@@ -19,6 +20,8 @@ public class Order
     [StringLength(500)]
     public string DeliveryAddress { get; set; } = string.Empty;
 
+    [NotMapped]
     public List<OrderItem> Items { get; set; } = new();
+    [NotMapped]
     public string? UserFullName { get; set; }
 }
