@@ -189,13 +189,16 @@
             });
         }
 
-        $('#searchInput').on('keyup', function () {
+        $('#searchBtn').on('click', function () {
             $('.category-pill').removeClass('active');
-            loadMedicines($(this).val());
+            loadMedicines($('#searchInput').val());
         });
 
-        $('#searchBtn').on('click', function () {
-            loadMedicines($('#searchInput').val());
+        $('#searchInput').on('keypress', function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                $('#searchBtn').click();
+            }
         });
 
         $('.category-pill').on('click', function () {
