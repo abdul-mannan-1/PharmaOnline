@@ -24,7 +24,15 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     options.Password.RequireUppercase = false;
     options.Password.RequiredLength = 4;
 })
+.AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// Role-based and Claim/Policy-based Authorization
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+    options.AddPolicy("CanManageMedicines", policy => policy.RequireClaim("Permission", "ManageMedicines"));
+});
 
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 
@@ -61,6 +69,31 @@ using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await dbContext.Database.EnsureCreatedAsync();
+
+    // Seed Admin role, Admin user, and Claim for beginner-friendly testing
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+    if (!await roleManager.RoleExistsAsync("Admin"))
+    {
+        await roleManager.CreateAsync(new IdentityRole("Admin"));
+    }
+
+    var adminEmail = "admin@pharmaonline.com";
+    var adminUser = await userManager.FindByEmailAsync(adminEmail);
+    if (adminUser == null)
+    {
+        adminUser = new ApplicationUser
+        {
+            UserName = adminEmail,
+            Email = adminEmail,
+            FullName = "Admin User",
+            EmailConfirmed = true
+        };
+        await userManager.CreateAsync(adminUser, "admin123");
+        await userManager.AddToRoleAsync(adminUser, "Admin");
+        await userManager.AddClaimAsync(adminUser, new System.Security.Claims.Claim("Permission", "ManageMedicines"));
+    }
 }
 
 app.UseForwardedHeaders();
@@ -78,6 +111,9 @@ app.UseWebSockets();
 app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Custom Middleware (runs before controllers)
+app.UseMiddleware<PharmaOnline.Middleware.RequestLogMiddleware>();
 
 app.MapControllerRoute(
     name: "default",
